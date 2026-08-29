@@ -16,7 +16,7 @@ looks broken without either. Each heading links to the full detail further down.
 ### 1. Get the code and the data → [details](#setup)
 
 ```powershell
-git clone https://github.com/<your-username>/bildetema-to-anki.git
+git clone https://github.com/EdenSweden/bildetema-to-anki.git
 cd bildetema-to-anki
 curl.exe -o bildetema-db.json.tar.gz "https://cdn-prod-bildetema.azureedge.net/data/database.json.tar.gz"
 ```
