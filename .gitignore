@@ -1,0 +1,62 @@
+# ---------------------------------------------------------------- source data
+# The Bildetema dump is OsloMet's database, not mine to redistribute. Anyone who
+# clones this repo should fetch their own copy with the curl line in the README
+# — they get current data, and the repo stays small. See "Data and licensing".
+
+# The name the README tells you to save it as, spelled out in full so it's
+# obvious this is covered, plus every partly-decompressed variant a browser
+# might leave behind.
+bildetema-db.json.tar.gz
+bildetema-db.json.gz
+bildetema-db.json
+bildetema-db.tar.gz
+bildetema-db.tar
+bildetema-db.*
+
+# The CDN's own generic name, in case someone saves it without renaming.
+database.json
+database.json.gz
+database.json.tar.gz
+database.tar
+database.tar.gz
+
+# Catch-alls for any other name the dump might arrive under.
+*.json.tar.gz
+*.json.gz
+
+# ---------------------------------------------------------------- output
+# Generated decks. Write these to a folder outside the repo (pass a full path to
+# -o); this is a backstop for when one lands here by accident. They embed the
+# same CDN URLs and go stale when Bildetema updates, so rebuild rather than keep.
+*.csv
+
+# ---------------------------------------------------------------- local only
+# Working notes for Claude Code. Kept local: it's scratch context rather than
+# documentation, and the README is the version meant to be read by others.
+CLAUDE.md
+
+# Personal scratch notes. Anything with a ".local" segment stays out of the repo,
+# whatever it's called or what extension follows — QUICK_START_NOTES.local.md,
+# todo.local.txt, scratch.local, notes.local.markdown, a whole cache.local/ dir.
+# Name a file "<something>.local" or "<something>.local.<ext>" to keep it private.
+*.local
+*.local.*
+
+# Pre-edit copies of the script and README. Stale the moment either changes.
+files.zip
+
+# ---------------------------------------------------------------- python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.python-version
+
+# ---------------------------------------------------------------- editors / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
