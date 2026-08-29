@@ -1,8 +1,14 @@
-# bildetema_to_anki.py — reference
+# Bildetema → Anki
 
-Converts the Bildetema picture dictionary into a CSV you can import into Anki.
-Images and audio are referenced by URL, so no media is downloaded to your machine
-and the CSV stays small — a full 1186-card Swedish deck is about 270 KB of text.
+Turn the Bildetema picture dictionary into Anki flashcards — a photo on the
+front, the word and its audio on the back, in any of 26 languages.
+
+`bildetema_to_anki.py` reads Bildetema's dictionary dump and writes a CSV you
+import into Anki. Images and audio are referenced by URL, so no media is
+downloaded to your machine and the CSV stays small — a full 1186-card Swedish
+deck is about 270 KB of text.
+
+Python 3, standard library only. Nothing to install.
 
 Source: <https://nybildetema.oslomet.no> (OsloMet / NAFO)
 
