@@ -1,12 +1,12 @@
 # Bildetema → Anki
 
 Turn the Bildetema picture dictionary into Anki flashcards — a photo on the
-front, the word and its audio on the back, in any of 26 languages.
+front, the word and its audio on the back, in any of 30 languages.
 
 `bildetema_to_anki.py` reads Bildetema's dictionary dump and writes a CSV you
 import into Anki. Images and audio are referenced by URL, so no media is
-downloaded to your machine and the CSV stays small — a full 1186-card Swedish
-deck is about 270 KB of text.
+downloaded to your machine and the CSV stays small — a full 1208-card Swedish
+deck is about 350 KB of text.
 
 Python 3, standard library only. Nothing to install.
 
@@ -24,7 +24,7 @@ looks broken without either. Each heading links to the full detail further down.
 ```powershell
 git clone https://github.com/EdenSweden/bildetema-to-anki.git
 cd bildetema-to-anki
-curl.exe -o bildetema-db.json.tar.gz "https://cdn-prod-bildetema.azureedge.net/data/database.json.tar.gz"
+curl.exe -o bildetema-db.json.tar.gz "https://cdn-newprod-bildetema-adgbdqd3dpgtd9a3.a01.azurefd.net/data/data.json.tar.gz"
 ```
 
 The dump isn't in the repo — it's OsloMet's data, so you fetch your own copy.
@@ -110,8 +110,8 @@ behind a click? Use `{{hint:Translation}}` — see
 python bildetema_to_anki.py bildetema-db.json.tar.gz --lang swe --translation eng -o svenska.csv
 ```
 
-Every theme, Swedish on the card, English on the back — 1186 cards, ~270 KB.
-Swap `--lang` for any of the [26 language codes](#language-codes); run
+Every theme, Swedish on the card, English on the back — 1208 cards, ~350 KB.
+Swap `--lang` for any of the [30 language codes](#language-codes); run
 `--languages` to see them, or `--list` to pick individual themes.
 
 ### 5. Import into Anki → [details](#import)
@@ -137,18 +137,18 @@ note type with right-to-left ticked — [why](#note-type).
 **1. Get the data.** One file holds every language:
 
 ```
-https://cdn-prod-bildetema.azureedge.net/data/database.json.tar.gz
+https://cdn-newprod-bildetema-adgbdqd3dpgtd9a3.a01.azurefd.net/data/data.json.tar.gz
 ```
 
 Easiest way to grab it without the browser mangling it — open PowerShell in the
 folder where you want it, then:
 
 ```powershell
-curl.exe -o bildetema-db.json.tar.gz "https://cdn-prod-bildetema.azureedge.net/data/database.json.tar.gz"
+curl.exe -o bildetema-db.json.tar.gz "https://cdn-newprod-bildetema-adgbdqd3dpgtd9a3.a01.azurefd.net/data/data.json.tar.gz"
 ```
 
 The `-o` names the local copy `bildetema-db.json.tar.gz` rather than the CDN's
-generic `database.json.tar.gz`, so it's still obvious what the file is a year
+generic `data.json.tar.gz`, so it's still obvious what the file is a year
 from now. Every example below uses that name; substitute your own if you chose
 differently.
 
@@ -262,7 +262,7 @@ All themes by default. Narrow with `--topics`, or subtract with `--exclude`.
 > regenerating a deck after changing flags. It deletes the old contents outright:
 > no prompt, no backup, no recovering it afterwards. Type it deliberately.
 >
-> The check runs first, before the 29 MB dump is even read, so you find out
+> The check runs first, before the dump is even read, so you find out
 > instantly rather than after a build.
 
 **Writing the CSV outside the repo.** `-o` takes any path Python can open —
@@ -319,14 +319,14 @@ itself.
 | `-o`, `--output FILE`   | `anki_cards.csv`        | Where to write the CSV. Absolute or relative path, both fine. **Refuses to overwrite an existing file** unless `--force`.                |
 | `-f`, `--force`         | off                     | Allow the run to replace an existing output file. **Destroys the old file with no backup and no undo.**                                  |
 | `--languages`           | —                       | Print the language codes below and exit. The one command that runs without `--lang`. Safe; writes nothing.                               |
-| `--lang CODE`           | **required**            | The language you're learning. **Must be one of the 26 codes below**; anything else stops the run. See [Language codes](#language-codes). |
-| `--translation CODE`    | `eng`                   | Language for the back of the card. **Must be one of the 26 codes below.** An unrecognized code warns and falls back to English.          |
+| `--lang CODE`           | **required**            | The language you're learning. **Must be one of the 30 codes below**; anything else stops the run. See [Language codes](#language-codes). |
+| `--translation CODE`    | `eng`                   | Language for the back of the card. **Must be one of the 30 codes below.** An unrecognized code warns and falls back to English.          |
 | `--deck NAME`           | `Bildetema::{language}` | Deck the cards import into. `{language}` is replaced with the English language name; `::` makes subdecks. See [Deck layout](#deck-layout).                    |
 | `--size`                | `medium`                | Image width: `small` 200px, `medium` 350px, `large` 600px, `xlarge` 1000px.                                                              |
 | `--no-article`          | off                     | Drop the article before nouns — Swedish `en`/`ett` and the equivalent in other languages. Usually worth keeping.                         |
 | `--no-audio`            | off                     | Omit the audio player column.                                                                                                            |
 | `--no-theme-words`      | off                     | Skip the card made from each theme's own name. Theme names have their own picture and audio and are included by default.                 |
-| `--synonyms`            | off                     | Include all labels for a word, joined by `/`, not just the first. Only affects `spa` and `fra` — see below.                              |
+| `--synonyms`            | off                     | Include all labels for a word, joined by `/`, not just the first. Only affects `spa`, `fra` and `fao` — see below.                              |
 | `--no-dedupe`           | off                     | Keep words that appear in more than one theme. Off by default because duplicates are common when including all themes.                   |
 
 Both `--topics` and `--exclude` print `warning: no theme matching 'X'` to stderr
@@ -350,11 +350,11 @@ single card for the theme name and nothing else. **List the subthemes you
 actually want**, or select nothing and subtract with `--exclude`, which _does_
 apply to everything nested beneath the ID you name.
 
-### `--synonyms` affects only two languages
+### `--synonyms` affects only three languages
 
 The flag joins a word's multiple labels with `/`. In this dump only Spanish
-(122 words) and French (65) have any word carrying more than one label — for the
-other 24 languages it changes nothing at all.
+(121 words), French (66) and Faroese (46) have any word carrying more than one
+label — for the other 27 languages it changes nothing at all.
 
 If you see a slash in Swedish output like `en mor / mamma`, that is not this flag:
 the slash is part of the source label itself, a single string in the data. It
@@ -381,9 +381,9 @@ languages you build:
 
 ```
 Bildetema
-  ├ Arabic     1186
-  ├ Danish     1186
-  ├ English    1186
+  ├ Arabic     1208
+  ├ Danish     1208
+  ├ English    1208
   └ …
 ```
 
@@ -436,14 +436,14 @@ isn't a decision you're stuck with.
 
 ## Language codes
 
-26 languages, usable with either `--lang` or `--translation`. Print the list any
+30 languages, usable with either `--lang` or `--translation`. Print the list any
 time with:
 
 ```
 python bildetema_to_anki.py bildetema-db.json.tar.gz --languages
 ```
 
-All 26 carry the full 1112 words — there are no partial languages, so any pair
+All 30 carry the full 1115 words — there are no partial languages, so any pair
 of codes gives complete coverage on both sides of the card.
 
 | Code  | Language          | Script  | Default deck                   |
@@ -452,21 +452,25 @@ of codes gives complete coverage on both sides of the card.
 | `ckb` | Sorani Kurdish    | **RTL** | `Bildetema::Sorani Kurdish`    |
 | `dan` | Danish            | LTR     | `Bildetema::Danish`            |
 | `eng` | English           | LTR     | `Bildetema::English`           |
+| `fao` | Faroese           | LTR     | `Bildetema::Faroese`           |
 | `fas` | Persian (Farsi)   | **RTL** | `Bildetema::Persian`           |
 | `fil` | Filipino          | LTR     | `Bildetema::Filipino`          |
 | `fra` | French            | LTR     | `Bildetema::French`            |
 | `isl` | Icelandic         | LTR     | `Bildetema::Icelandic`         |
+| `kmr` | Kurmanji Kurdish  | LTR     | `Bildetema::Kurmanji Kurdish`  |
 | `lit` | Lithuanian        | LTR     | `Bildetema::Lithuanian`        |
 | `nno` | Norwegian Nynorsk | LTR     | `Bildetema::Norwegian Nynorsk` |
 | `nob` | Norwegian Bokmål  | LTR     | `Bildetema::Norwegian Bokmal`  |
 | `pol` | Polish            | LTR     | `Bildetema::Polish`            |
 | `prs` | Dari              | **RTL** | `Bildetema::Dari`              |
 | `pus` | Pashto            | **RTL** | `Bildetema::Pashto`            |
+| `rmy` | Romani            | LTR     | `Bildetema::Romani`            |
 | `ron` | Romanian          | LTR     | `Bildetema::Romanian`          |
 | `rus` | Russian           | LTR     | `Bildetema::Russian`           |
 | `sme` | Northern Sami     | LTR     | `Bildetema::Northern Sami`     |
 | `som` | Somali            | LTR     | `Bildetema::Somali`            |
 | `spa` | Spanish           | LTR     | `Bildetema::Spanish`           |
+| `swa` | Swahili           | LTR     | `Bildetema::Swahili`           |
 | `swe` | Swedish           | LTR     | `Bildetema::Swedish`           |
 | `tha` | Thai              | LTR     | `Bildetema::Thai`              |
 | `tir` | Tigrinya          | LTR     | `Bildetema::Tigrinya`          |
@@ -477,7 +481,7 @@ of codes gives complete coverage on both sides of the card.
 
 Three things worth knowing:
 
-- **Both flags are limited to these 26 codes.** Nothing outside the list exists
+- **Both flags are limited to these 30 codes.** Nothing outside the list exists
   in the data — `deu`, `ita`, `por` and the rest simply aren't there — and the
   two flags handle that differently, on purpose:
   - `--lang` **stops the run** with `No language 'deu'`. It's also required in
@@ -509,19 +513,20 @@ WordId    Word    Picture    Audio    Translation    tags
 ```
 
 The run also reports how many cards got an image, audio and a translation. All
-three should equal the card count — every word in every language has both an
-image and audio, so anything lower means a typo'd `--translation`.
+three should equal the card count. Every word in the dump has a picture, and the
+audio link is built from the word ID, so a lower number means something has
+changed in the data.
 
-A full Swedish run is 1186 cards: 1093 words plus 93 theme-name cards. The dump
-holds 1112 words, and dedupe removes the 19 that appear in more than one theme
-(`--no-dedupe` gives 1205).
+A full Swedish run is 1208 cards: 1115 words plus 93 theme-name cards. Some words
+appear in more than one theme, and dedupe keeps each one once, dropping 19 repeat
+appearances (`--no-dedupe` gives 1227).
 
 **Where the Translation column comes from.** The site itself shows one language
 at a time and has no translation field of its own. The dump, though, stores every
-word in all 26 languages under a shared word ID, so the script builds the back of
+word in all 30 languages under a shared word ID, so the script builds the back of
 the card by looking that same ID up in whichever language you name with
 `--translation`. So the pairing is yours to choose and isn't limited to anything
-the site displays — but it can only be chosen from the 26 codes in the dump. No
+the site displays — but it can only be chosen from the 30 codes in the dump. No
 pair is more "native" than another: `--lang swe --translation ukr` is exactly as
 complete as `--lang swe --translation eng`.
 
@@ -601,7 +606,7 @@ list. Only four settings matter here:
 | Field              | Setting                                                     | Why                                                                                                                           |
 | ------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `Word`             | **Sort by this field in the browser**                       | Without it the browser's Sort Field column shows `V0001`, `V0002` — useless for finding a word. Only one field can hold this. |
-| `Word`             | **Reverse text direction (RTL)** — _only for RTL languages_ | See below. Leave off for the other 20.                                                                                        |
+| `Word`             | **Reverse text direction (RTL)** — _only for RTL languages_ | See below. Leave off for the other 24.                                                                                        |
 | `WordId`           | **Collapse by default**                                     | Collapses the field to a single line in the editor.                                                                           |
 | `Picture`, `Audio` | **Use HTML editor by default**                              | These hold a raw tag, so seeing the markup beats seeing a broken-image icon.                                                  |
 
@@ -613,7 +618,7 @@ searchable and still does its duplicate-checking job — this only affects how t
 editor draws it.
 
 **Reverse text direction (RTL)** on `Word` is the one that's not optional if it
-applies to you. Six of the 26 languages are right-to-left — `ara`, `ckb`, `fas`,
+applies to you. Six of the 30 languages are right-to-left — `ara`, `ckb`, `fas`,
 `prs`, `pus`, `urd`. Without this ticked, Anki renders those words
 left-to-right: punctuation drifts to the wrong end and words with mixed
 Arabic-and-Latin content come out in a scrambled order. Tick it on `Word`
@@ -632,7 +637,7 @@ cannot render Swedish left-to-right and Arabic right-to-left. Ticking RTL to fix
 your Arabic deck would flip your Swedish one too. So make two note types:
 
 ```
-Bildetema        → RTL off for Word field   → swe, pol, rus, vie, …  (20 languages)
+Bildetema        → RTL off for Word field   → swe, pol, rus, vie, …  (24 languages)
 Bildetema RTL    → RTL on for Word field    → ara, ckb, fas, prs, pus, urd
 ```
 
@@ -914,7 +919,7 @@ It's there, one level down. The default deck name is `Bildetema::{language}`, an
 
 ```
 Bildetema            ← this is what the deck list shows
-  └ Swedish  1186    ← your cards, hidden until you expand it
+  └ Swedish  1208    ← your cards, hidden until you expand it
 ```
 
 Click the **+** / **▸** beside the parent to expand it. To confirm the cards
@@ -967,8 +972,8 @@ Everything here rests on other people's work, so it's worth being precise about
 which parts can be passed along and which can't.
 
 **The dump is not redistributable.** `bildetema-db.json.tar.gz` is OsloMet's
-compiled database — every word, label and media URL in all 26 languages, about
-29 MB unpacked. It's in `.gitignore` and should stay there. Anyone using this
+compiled database — every word, label and media filename in all 30 languages,
+about 3 MB unpacked. It's in `.gitignore` and should stay there. Anyone using this
 script fetches their own copy with the `curl` line in [Setup](#setup); that keeps
 the repo small and means they get current data rather than a snapshot. Beyond
 copyright in the compilation, the EU/EEA database right protects substantial
@@ -979,9 +984,9 @@ copyrightable, and a complete dump is as substantial as it gets.
 when Bildetema updates. Rebuild rather than commit.
 
 **Images and audio are referenced, never copied.** The CSV contains
-`<img src="https://cdn-prod-bildetema…">` — no media file is downloaded, stored,
+`<img src="https://cdn-newprod-bildetema…">` — no media file is downloaded, stored,
 or served by you. That's a meaningfully different position from hosting copies,
-and it's the reason a full deck is 270 KB of text. It isn't a blanket
+and it's the reason a full deck is 350 KB of text. It isn't a blanket
 permission, though: the images are Adobe Stock, licensed to OsloMet for their own
 site, and that license doesn't extend to you.
 

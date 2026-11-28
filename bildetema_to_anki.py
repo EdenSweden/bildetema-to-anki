@@ -60,9 +60,88 @@ def load_database(path):
     if "topics" not in data and isinstance(data.get("json"), dict):
         data = data["json"]
 
+    # The 2026 dump uses flat lookup tables instead of nested topics; convert it
+    # into the older nested shape so everything downstream works unchanged.
+    if "topics" not in data and "idToWords" in data:
+        data = convert_flat_format(data)
+
     if "topics" not in data:
         sys.exit("Could not find a 'topics' key. Is this the right file?")
     return data
+
+
+# Where media lives. The 2026 dump stores bare filenames ("V0002a.jpeg") rather
+# than full URLs, so they're joined onto this. If Bildetema moves CDNs again,
+# this is the line to change (the old host was cdn-prod-bildetema.azureedge.net).
+MEDIA_BASE = "https://cdn-newprod-bildetema-adgbdqd3dpgtd9a3.a01.azurefd.net"
+
+IMAGE_WIDTHS = {"small": 200, "medium": 350, "large": 600, "xlarge": 1000}
+
+
+def as_dict(value):
+    """SuperJSON serializes JS Maps as lists of [key, value] pairs."""
+    if isinstance(value, dict):
+        return value
+    return {k: v for k, v in (value or [])}
+
+
+def convert_flat_format(flat):
+    """Rebuild the nested topics[] structure from the 2026 flat layout.
+
+    idToWords holds every theme (T...) and word (V...) with its translations
+    and image filenames; idToContent maps each theme to its children in display
+    order, with 'root' listing the top-level themes.
+    """
+    entries = as_dict(flat.get("idToWords"))
+    content = as_dict(flat.get("idToContent"))
+
+    def images(names):
+        out = []
+        for name in names or []:
+            out.append({
+                "src": f"{MEDIA_BASE}/images/large/{name}",
+                "srcSets": [{"src": f"{MEDIA_BASE}/images/{size}/{name}", "width": w}
+                            for size, w in IMAGE_WIDTHS.items()],
+            })
+        return out
+
+    def localized(entry, lang, translation):
+        """One language's view of a word or theme, in the old entry shape."""
+        labels = translation.get("labels") or []
+        first = (labels[0].get("label") if labels else "") or ""
+        return {
+            "id": entry["id"],
+            "label": first,
+            "labels": labels,
+            "images": images(entry.get("images")),
+            "audioFiles": [{"url": f"{MEDIA_BASE}/audio/{lang}/{entry['id']}.mp3"}],
+        }
+
+    def topic(tid):
+        entry = entries.get(tid) or {"id": tid}
+        trans = as_dict(entry.get("translations"))
+        node = {
+            "id": tid,
+            "label": ((trans.get("nob") or {}).get("labels") or [{}])[0].get("label", tid),
+            "labelTranslations": {lang: localized(entry, lang, t) for lang, t in trans.items()},
+            "images": images(entry.get("images")),
+            "subTopics": [],
+            "words": {},
+        }
+        for child in content.get(tid) or []:
+            if child.startswith("T"):  # theme IDs are T..., word IDs V...
+                node["subTopics"].append(topic(child))
+            elif child in entries:
+                word = entries[child]
+                for lang, t in as_dict(word.get("translations")).items():
+                    node["words"].setdefault(lang, []).append(localized(word, lang, t))
+        return node
+
+    roots = content.get("root") or [k for k in content if k != "root"]
+    return {
+        "topics": [topic(tid) for tid in roots],
+        "languages": flat.get("languages") or list(as_dict(flat.get("langCodeTolanguages")).values()),
+    }
 
 
 def walk_topics(topics, parent=None):
@@ -89,7 +168,7 @@ DEFAULT_DECK = "Bildetema::{language}"
 
 # English names for deck naming. Bildetema's own labels are Norwegian ("Russisk",
 # "Svensk"), which makes for odd deck names in an otherwise English collection, so
-# these win when the code is known. Covers all 26 languages in the dump, plus
+# these win when the code is known. Covers all 30 languages in the dump, plus
 # extras in case the dataset grows.
 ENGLISH_NAMES = {
     # in the dump
@@ -100,6 +179,8 @@ ENGLISH_NAMES = {
     "rus": "Russian", "sme": "Northern Sami", "som": "Somali", "spa": "Spanish",
     "swe": "Swedish", "tha": "Thai", "tir": "Tigrinya", "tur": "Turkish",
     "ukr": "Ukrainian", "urd": "Urdu", "vie": "Vietnamese",
+    # added in the 2026 dump
+    "fao": "Faroese", "kmr": "Kurmanji Kurdish", "rmy": "Romani", "swa": "Swahili",
     # not in the dump, kept in case it grows
     "deu": "German", "ita": "Italian", "por": "Portuguese", "nld": "Dutch",
     "fin": "Finnish", "est": "Estonian", "lav": "Latvian", "ces": "Czech",
@@ -394,7 +475,7 @@ def main():
     if args.lang is None and not args.languages:
         p.error("--lang is required. Run with --languages to see the codes.")
 
-    # Check before loading 29 MB of JSON, so you find out immediately rather
+    # Check before loading the dump, so you find out immediately rather
     # than after a build. --list and --languages write nothing, so they skip it.
     writes_a_file = not (args.list or args.languages)
     if writes_a_file and not args.force and os.path.exists(args.output):
